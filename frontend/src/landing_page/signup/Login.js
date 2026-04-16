@@ -27,8 +27,10 @@ function Login() {
      window.location.href = "/";
     //   alert("Login successful");
 
-      // Redirect to dashboard
-      window.location.href = "https://fintrack-dashboard-lcfc.onrender.com"; // production dashboard
+      // Redirect to dashboard with auth data
+      const token = res.data.token;
+      const user = encodeURIComponent(JSON.stringify(res.data.user));
+      window.location.href = `https://fintrack-dashboard-lcfc.onrender.com/?token=${token}&user=${user}`;
     } catch (err) {
       alert(err.response?.data?.message || "Login failed");
     }
