@@ -2,13 +2,14 @@ import React, { useState, useEffect } from "react";
 import axios from "axios";
 import { VerticalGraph } from "./VerticalGraph";
 import { holdings as defaultHoldings } from "../data/data";
+import API_BASE_URL from "../config";
 
 const Holdings = () => {
   const [allHoldings, setAllHoldings] = useState([]);
 
   useEffect(() => {
     axios
-      .get("http://localhost:3002/allHoldings")
+      .get(`${API_BASE_URL}/allHoldings`)
       .then((res) => {
         console.log("AXIOS DATA 👉", res.data);
         setAllHoldings(res.data.length ? res.data : defaultHoldings);

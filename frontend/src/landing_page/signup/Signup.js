@@ -1,6 +1,8 @@
 import React, { useState } from "react";
 import axios from "axios";
 
+const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:3002";
+
 function Signup() {
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
@@ -59,7 +61,7 @@ function Signup() {
     }
 
     try {
-      const res = await axios.post("http://localhost:3002/signup", {
+      const res = await axios.post(`${API_BASE_URL}/signup`, {
         name,
         email,
         phone,
