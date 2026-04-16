@@ -28,7 +28,7 @@ function Login() {
     //   alert("Login successful");
 
       // Redirect to dashboard
-      window.location.href = "http://localhost:3001"; // dashboard port
+      window.location.href = "https://fintrack-dashboard-lcfc.onrender.com"; // production dashboard
     } catch (err) {
       alert(err.response?.data?.message || "Login failed");
     }
