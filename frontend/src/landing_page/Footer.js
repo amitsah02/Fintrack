@@ -8,7 +8,7 @@ function Footer() {
           <div className="col">
             <img src="/media/images/fintrack1.jpeg" style={{ width: "50%" }} alt="Fintrack logo" />
             <p>
-              &copy; 2025, Fintrack Broking Ltd. All rights reserved.
+              &copy; 2026, Fintrack Broking Ltd. All rights reserved.
             </p>
           </div>
 

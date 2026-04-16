@@ -1,11 +1,16 @@
 import React, { useState } from "react";
+import axios from "axios";
 
 function Signup() {
+  const [name, setName] = useState("");
+  const [email, setEmail] = useState("");
+  const [phone, setPhone] = useState("");
+  const [password, setPassword] = useState("");
   const [captcha, setCaptcha] = useState(generateCaptcha());
   const [captchaInput, setCaptchaInput] = useState("");
 
   function generateCaptcha() {
-    return Math.floor(1000 + Math.random() * 9000); // 4 digit captcha
+    return Math.floor(1000 + Math.random() * 9000);
   }
 
   function refreshCaptcha() {
@@ -13,103 +18,110 @@ function Signup() {
     setCaptchaInput("");
   }
 
-  function handleSubmit(e) {
+  const validateEmail = (email) =>
+    /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(email);
+
+  const validatePhone = (phone) =>
+    /^[0-9]{10}$/.test(phone);
+
+  async function handleSubmit(e) {
     e.preventDefault();
-    if (Number(captchaInput) === captcha) {
-      alert("Signup Successful!");
-    } else {
-      alert("Captcha Incorrect! Try again.");
+
+    // Empty validation
+    if (!name || !email || !phone || !password || !captchaInput) {
+      alert("All fields are required");
+      return;
+    }
+
+    // Email validation
+    if (!validateEmail(email)) {
+      alert("Enter a valid email address");
+      return;
+    }
+
+    // Phone validation
+    if (!validatePhone(phone)) {
+      alert("Phone number must be 10 digits");
+      return;
+    }
+
+    // Password validation
+    if (password.length < 6) {
+      alert("Password must be at least 6 characters");
+      return;
+    }
+
+    // Captcha validation
+    if (Number(captchaInput) !== captcha) {
+      alert("Captcha incorrect");
       refreshCaptcha();
+      return;
+    }
+
+    try {
+      const res = await axios.post("http://localhost:3002/signup", {
+        name,
+        email,
+        phone,
+        password,
+      });
+
+      alert(res.data.message);
+      window.location.href = "/login";
+    } catch (err) {
+      alert(err.response?.data?.message || "Signup failed");
     }
   }
 
   return (
-    <div
-      style={{
-        display: "flex",
-        justifyContent: "center",
-        alignItems: "center",
-        minHeight: "100vh", // footer overlap fix
-        backgroundColor: "#f5f8ff",
-        paddingBottom: "60px",
-      }}
-    >
-      <div
-        style={{
-          width: "400px",
-          backgroundColor: "white",
-          padding: "40px",
-          borderRadius: "8px",
-          boxShadow: "0 0 10px rgba(0,0,0,0.1)",
-        }}
-      >
-        <h2 style={{ textAlign: "center", marginBottom: "25px" }}>
-          Create your Fintrack Account
+    <div style={containerStyle}>
+      <div style={cardStyle}>
+        <h2 style={{ textAlign: "center", marginBottom: "20px" }}>
+          Create Your FinTrack Account
         </h2>
 
         <form onSubmit={handleSubmit}>
-          <label>Full Name</label>
-          <input type="text" required placeholder="Enter your name" style={inputStyle} />
+          <input
+            style={inputStyle}
+            placeholder="Full Name"
+            value={name}
+            onChange={(e) => setName(e.target.value)}
+          />
 
-          <label>Email</label>
-          <input type="email" required placeholder="Enter your email" style={inputStyle} />
+          <input
+            style={inputStyle}
+            placeholder="Email Address"
+            value={email}
+            onChange={(e) => setEmail(e.target.value)}
+          />
 
-          <label>Phone</label>
-          <input type="tel" required placeholder="Enter phone number" style={inputStyle} />
+          <input
+            style={inputStyle}
+            placeholder="Phone Number"
+            value={phone}
+            onChange={(e) => setPhone(e.target.value)}
+          />
 
-          <label>Password</label>
-          <input type="password" required placeholder="Create password" style={inputStyle} />
+          <input
+            style={inputStyle}
+            type="password"
+            placeholder="Password"
+            value={password}
+            onChange={(e) => setPassword(e.target.value)}
+          />
 
           {/* CAPTCHA */}
-          <label>Captcha</label>
-          <div
-            style={{
-              display: "flex",
-              alignItems: "center",
-              gap: "10px",
-              marginBottom: "10px",
-            }}
-          >
-            <div
-              style={{
-                flex: 1,
-                fontSize: "22px",
-                letterSpacing: "3px",
-                fontWeight: "bold",
-                background: "#e7edff",
-                padding: "10px",
-                textAlign: "center",
-                borderRadius: "4px",
-                userSelect: "none",
-              }}
-            >
-              {captcha}
-            </div>
-
-            {/* Refresh Button */}
-            <button
-              type="button"
-              onClick={refreshCaptcha}
-              style={{
-                padding: "10px 14px",
-                background: "#0066ff",
-                color: "white",
-                border: "none",
-                borderRadius: "4px",
-                cursor: "pointer",
-                fontSize: "14px",
-                fontWeight: "bold",
-              }}
-            >
+          <label style={{ fontWeight: "bold" }}>Captcha</label>
+          <div style={captchaRow}>
+            <div style={captchaBox}>{captcha}</div>
+            <button type="button" onClick={refreshCaptcha} style={refreshBtn}>
               ↻
             </button>
           </div>
 
           <input
-            type="text"
-            required
-            placeholder="Enter captcha"
             style={inputStyle}
+            placeholder="Enter captcha"
             value={captchaInput}
             onChange={(e) => setCaptchaInput(e.target.value)}
           />
@@ -119,31 +131,75 @@ function Signup() {
           </button>
         </form>
 
-        <p style={{ marginTop: "15px", textAlign: "center", fontSize: "14px" }}>
-          Already have an account? <a href="/login">Login here</a>
+        <p style={{ textAlign: "center", marginTop: "10px" }}>
+          Already have an account? <a href="/login">Login</a>
         </p>
       </div>
     </div>
   );
 }
 
+/* ---------------- STYLES ---------------- */
+
+const containerStyle = {
+  minHeight: "100vh",
+  display: "flex",
+  justifyContent: "center",
+  alignItems: "center",
+  background: "#f2f6ff",
+};
+
+const cardStyle = {
+  width: "380px",
+  background: "#fff",
+  padding: "30px",
+  borderRadius: "8px",
+  boxShadow: "0 8px 25px rgba(0,0,0,0.1)",
+};
+
 const inputStyle = {
   width: "100%",
   padding: "10px",
   marginBottom: "15px",
-  borderRadius: "4px",
-  border: "1px solid #b9c5df",
+  borderRadius: "5px",
+  border: "1px solid #ccc",
   fontSize: "15px",
 };
 
 const btnStyle = {
   width: "100%",
-  backgroundColor: "#0066ff",
-  color: "white",
   padding: "12px",
-  fontSize: "16px",
+  background: "#2563eb",
+  color: "#fff",
   border: "none",
-  borderRadius: "4px",
+  borderRadius: "5px",
+  fontSize: "16px",
+  cursor: "pointer",
+};
+
+const captchaRow = {
+  display: "flex",
+  alignItems: "center",
+  marginBottom: "10px",
+};
+
+const captchaBox = {
+  flex: 1,
+  background: "#e0e7ff",
+  padding: "10px",
+  fontWeight: "bold",
+  textAlign: "center",
+  borderRadius: "5px",
+  letterSpacing: "2px",
+};
+
+const refreshBtn = {
+  marginLeft: "10px",
+  padding: "8px 12px",
+  background: "#2563eb",
+  color: "#fff",
+  border: "none",
+  borderRadius: "5px",
   cursor: "pointer",
 };
 
