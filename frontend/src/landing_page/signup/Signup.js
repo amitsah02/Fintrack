@@ -212,18 +212,6 @@ const captchaBox = {
 };
 
 const refreshBtn = {
-  padding: "10px 15px",
-  background: "#f0f0f0",
-  border: "1px solid #ccc",
-  borderRadius: "5px",
-  cursor: "pointer",
-  fontSize: "16px",
-  fontWeight: "bold",
-};
-
-export default Signup;
-
-const refreshBtn = {
   marginLeft: "10px",
   padding: "8px 12px",
   background: "#2563eb",
