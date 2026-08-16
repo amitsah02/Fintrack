@@ -1,29 +1,81 @@
-import React, { useState } from "react";
+import React, { useState, useContext, useEffect } from "react";
 import { Link } from "react-router-dom";
 
 import axios from "axios";
 
+import { useAuth } from "../data/hooks/useAuth";
 import GeneralContext from "./GeneralContext";
 
 import "./BuyActionWindow.css";
 
-const BuyActionWindow = ({ uid }) => {
+const BuyActionWindow = ({ uid, stock }) => {
   const [stockQuantity, setStockQuantity] = useState(1);
   const [stockPrice, setStockPrice] = useState(0.0);
+  const [totalCost, setTotalCost] = useState(0.0);
+  const [isLoading, setIsLoading] = useState(false);
+  const { user } = useAuth();
+  const { closeBuyWindow, addOrder } = useContext(GeneralContext);
 
-  const handleBuyClick = () => {
-    axios.post("http://localhost:3002/newOrder", {
-      name: uid,
-      qty: stockQuantity,
-      price: stockPrice,
-      mode: "BUY",
-    });
+  // Auto-fill price from stock data
+  useEffect(() => {
+    if (stock && stock.price) {
+      setStockPrice(stock.price);
+    }
+  }, [stock]);
 
-    GeneralContext.closeBuyWindow();
+  // Calculate total cost
+  useEffect(() => {
+    const total = parseFloat(stockQuantity) * parseFloat(stockPrice);
+    setTotalCost(isNaN(total) ? 0 : total);
+  }, [stockQuantity, stockPrice]);
+
+  const handleBuyClick = async () => {
+    if (!user || !user.name) {
+      alert("User not logged in. Please log in first.");
+      return;
+    }
+
+    if (!stockQuantity || !stockPrice || stockQuantity <= 0 || stockPrice <= 0) {
+      alert("Please enter valid quantity and price.");
+      return;
+    }
+
+    setIsLoading(true);
+    try {
+      console.log("Placing order:", {
+        userId: user.name,
+        stockName: uid,
+        qty: parseInt(stockQuantity),
+        price: parseFloat(stockPrice),
+        mode: "BUY",
+      });
+
+      const response = await axios.post("http://localhost:3002/newOrder", {
+        userId: user.name,
+        stockName: uid,
+        qty: parseInt(stockQuantity),
+        price: parseFloat(stockPrice),
+        mode: "BUY",
+      });
+
+      console.log("Order response:", response.data);
+
+      if (response.data.order) {
+        addOrder(response.data.order);
+        alert(`Order placed successfully! ${stockQuantity} ${uid} @ ₹${stockPrice}`);
+      }
+
+      closeBuyWindow();
+    } catch (error) {
+      console.error("Failed to place order:", error);
+      alert(error.response?.data?.message || "Failed to place order. Please try again.");
+    } finally {
+      setIsLoading(false);
+    }
   };
 
   const handleCancelClick = () => {
-    GeneralContext.closeBuyWindow();
+    closeBuyWindow();
   };
 
   return (
@@ -41,7 +93,7 @@ const BuyActionWindow = ({ uid }) => {
             />
           </fieldset>
           <fieldset>
-            <legend>Price</legend>
+            <legend>Price (₹)</legend>
             <input
               type="number"
               name="price"
@@ -49,18 +101,27 @@ const BuyActionWindow = ({ uid }) => {
               step="0.05"
               onChange={(e) => setStockPrice(e.target.value)}
               value={stockPrice}
+              placeholder="Enter price"
             />
           </fieldset>
+        </div>
+        <div style={{ marginTop: "15px", padding: "10px", backgroundColor: "#f9f9f9", borderRadius: "4px" }}>
+          <div style={{ fontSize: "14px", color: "#666", marginBottom: "8px" }}>
+            <strong>Total Cost:</strong> ₹{totalCost.toFixed(2)}
+          </div>
+          <div style={{ fontSize: "13px", color: "#999" }}>
+            Current Stock Price: ₹{stock?.price || 0}
+          </div>
         </div>
       </div>
 
       <div className="buttons">
         <span>Margin required ₹140.65</span>
         <div>
-          <Link className="btn btn-blue" onClick={handleBuyClick}>
-            Buy
+          <Link className="btn btn-blue" onClick={handleBuyClick} style={{ opacity: isLoading ? 0.6 : 1, pointerEvents: isLoading ? "none" : "auto" }}>
+            {isLoading ? "Processing..." : "Buy"}
           </Link>
-          <Link to="" className="btn btn-grey" onClick={handleCancelClick}>
+          <Link to="" className="btn btn-grey" onClick={handleCancelClick} style={{ pointerEvents: isLoading ? "none" : "auto" }}>
             Cancel
           </Link>
         </div>

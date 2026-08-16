@@ -35,3 +35,29 @@ router.post("/signup", async (req, res) => {
 });
 
 export default router;
+// LOGIN API
+router.post("/login", async (req, res) => {
+  try {
+    const { email, password } = req.body;
+    const user = await User.findOne({ email });
+    if (!user) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+    const isMatch = await bcrypt.compare(password, user.password);
+    if (!isMatch) {
+      return res.status(400).json({ message: "Invalid credentials" });
+    }
+    // For now, just return user info (never return password)
+    res.json({
+      message: "Login successful",
+      user: {
+        name: user.name,
+        email: user.email,
+        phone: user.phone,
+      },
+      token: "dummy-token" // Replace with real JWT if needed
+    });
+  } catch (error) {
+    res.status(500).json({ message: "Server error" });
+  }
+});

@@ -1,11 +1,12 @@
 import React, { useState } from "react";
 import axios from "axios";
-
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:3002";
+import getApiConfig from "../../config";
 
 function Login() {
+  const config = getApiConfig();
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   async function handleLogin(e) {
     e.preventDefault();
@@ -15,24 +16,33 @@ function Login() {
       return;
     }
 
+    setIsLoading(true);
     try {
-      const res = await axios.post(`${API_BASE_URL}/login`, {
+      console.log("Attempting login with API URL:", config.apiBaseUrl);
+      
+      const res = await axios.post(`${config.apiBaseUrl}/login`, {
         email,
         password,
       });
 
+      console.log("Login successful:", res.data);
+
       // Save token
       localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user)); 
-     window.location.href = "/";
-    //   alert("Login successful");
+      localStorage.setItem("user", JSON.stringify(res.data.user));
 
       // Redirect to dashboard with auth data
       const token = res.data.token;
       const user = encodeURIComponent(JSON.stringify(res.data.user));
-      window.location.href = `https://fintrack-dashboard-lcfc.onrender.com/?token=${token}&user=${user}`;
+      const dashboardUrl = `${config.dashboardUrl}/?token=${token}&user=${user}`;
+      console.log("Redirecting to:", dashboardUrl);
+      
+      window.location.href = dashboardUrl;
     } catch (err) {
-      alert(err.response?.data?.message || "Login failed");
+      console.error("Login error:", err);
+      alert(err.response?.data?.message || err.message || "Login failed. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -47,6 +57,7 @@ function Login() {
             placeholder="Email"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={isLoading}
           />
 
           <input
@@ -55,10 +66,17 @@ function Login() {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            disabled={isLoading}
           />
 
-          <button style={btn}>Login</button>
+          <button style={{...btn, opacity: isLoading ? 0.6 : 1}} disabled={isLoading}>
+            {isLoading ? "Logging in..." : "Login"}
+          </button>
         </form>
+
+        <p style={{ textAlign: "center", marginTop: "15px", fontSize: "14px" }}>
+          Don't have an account? <a href="/signup" style={{ color: "#2563eb", textDecoration: "none" }}>Sign up</a>
+        </p>
       </div>
     </div>
   );
@@ -84,6 +102,10 @@ const input = {
   width: "100%",
   padding: "10px",
   marginBottom: "15px",
+  border: "1px solid #ddd",
+  borderRadius: "4px",
+  fontSize: "14px",
+  boxSizing: "border-box",
 };
 
 const btn = {
@@ -92,6 +114,10 @@ const btn = {
   background: "#2563eb",
   color: "#fff",
   border: "none",
+  borderRadius: "4px",
+  cursor: "pointer",
+  fontSize: "16px",
+  fontWeight: "600",
 };
 
 export default Login;

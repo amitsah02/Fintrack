@@ -18,7 +18,23 @@ const uri = process.env.MONGO_URL;
 
 const app = express();
 
-app.use(cors());
+// Configure CORS for deployed environments
+const corsOptions = {
+  origin: [
+    "http://localhost:3000",
+    "http://localhost:3001",
+    "http://127.0.0.1:3000",
+    "https://fintrack-dashboard-lcfc.onrender.com",
+    "https://fintrack-financial-trading.onrender.com",
+    "https://fintrack-lgr9.onrender.com",
+    /\.onrender\.com$/, // Allow all onrender.com subdomains
+  ],
+  credentials: true,
+  methods: ["GET", "POST", "PUT", "DELETE", "OPTIONS"],
+  allowedHeaders: ["Content-Type", "Authorization"],
+};
+
+app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
@@ -308,17 +324,60 @@ app.get("/allPositions", async (req, res) => {
   res.json(allPositions);
 });
 
+app.get("/allOrders", async (req, res) => {
+  try {
+    const { userId } = req.query;
+    console.log("GET /allOrders - userId:", userId);
+    
+    let allOrders;
+    if (userId) {
+      allOrders = await OrdersModel.find({ userId });
+      console.log("Orders found for userId:", userId, "count:", allOrders.length);
+    } else {
+      allOrders = await OrdersModel.find({});
+      console.log("All orders count:", allOrders.length);
+    }
+    
+    res.json(allOrders);
+  } catch (err) {
+    console.error("Error fetching orders:", err);
+    res.status(500).json({ message: "Failed to fetch orders", error: err.message });
+  }
+});
+
+// Debug endpoint to see all orders in DB
+app.get("/debugOrders", async (req, res) => {
+  try {
+    const allOrders = await OrdersModel.find({});
+    console.log("All orders in DB:", allOrders);
+    res.json({
+      totalOrders: allOrders.length,
+      orders: allOrders,
+    });
+  } catch (err) {
+    res.status(500).json({ error: err.message });
+  }
+});
+
 app.post("/newOrder", async (req, res) => {
-  let newOrder = new OrdersModel({
-    name: req.body.name,
-    qty: req.body.qty,
-    price: req.body.price,
-    mode: req.body.mode,
-  });
+  try {
+    console.log("POST /newOrder - body:", req.body);
+    
+    let newOrder = new OrdersModel({
+      userId: req.body.userId,
+      stockName: req.body.stockName,
+      qty: req.body.qty,
+      price: req.body.price,
+      mode: req.body.mode,
+    });
 
-  newOrder.save();
-
-  res.send("Order saved!");
+    await newOrder.save();
+    console.log("Order saved successfully:", newOrder);
+    res.status(201).json({ message: "Order saved!", order: newOrder });
+  } catch (err) {
+    console.error("Error saving order:", err);
+    res.status(500).json({ message: "Failed to save order", error: err.message });
+  }
 });
 
 app.listen(PORT, () => {

@@ -1,15 +1,16 @@
 import React, { useState } from "react";
 import axios from "axios";
-
-const API_BASE_URL = process.env.REACT_APP_API_BASE_URL || "http://localhost:3002";
+import getApiConfig from "../../config";
 
 function Signup() {
+  const config = getApiConfig();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
   const [password, setPassword] = useState("");
   const [captcha, setCaptcha] = useState(generateCaptcha());
   const [captchaInput, setCaptchaInput] = useState("");
+  const [isLoading, setIsLoading] = useState(false);
 
   function generateCaptcha() {
     return Math.floor(1000 + Math.random() * 9000);
@@ -60,18 +61,25 @@ function Signup() {
       return;
     }
 
+    setIsLoading(true);
     try {
-      const res = await axios.post(`${API_BASE_URL}/signup`, {
+      console.log("Attempting signup with API URL:", config.apiBaseUrl);
+      
+      const res = await axios.post(`${config.apiBaseUrl}/signup`, {
         name,
         email,
         phone,
         password,
       });
 
+      console.log("Signup successful:", res.data);
       alert(res.data.message);
       window.location.href = "/login";
     } catch (err) {
-      alert(err.response?.data?.message || "Signup failed");
+      console.error("Signup error:", err);
+      alert(err.response?.data?.message || err.message || "Signup failed. Please try again.");
+    } finally {
+      setIsLoading(false);
     }
   }
 
@@ -88,6 +96,7 @@ function Signup() {
             placeholder="Full Name"
             value={name}
             onChange={(e) => setName(e.target.value)}
+            disabled={isLoading}
           />
 
           <input
@@ -95,6 +104,7 @@ function Signup() {
             placeholder="Email Address"
             value={email}
             onChange={(e) => setEmail(e.target.value)}
+            disabled={isLoading}
           />
 
           <input
@@ -102,6 +112,7 @@ function Signup() {
             placeholder="Phone Number"
             value={phone}
             onChange={(e) => setPhone(e.target.value)}
+            disabled={isLoading}
           />
 
           <input
@@ -110,13 +121,14 @@ function Signup() {
             placeholder="Password"
             value={password}
             onChange={(e) => setPassword(e.target.value)}
+            disabled={isLoading}
           />
 
           {/* CAPTCHA */}
-          <label style={{ fontWeight: "bold" }}>Captcha</label>
+          <label style={{ fontWeight: "bold", display: "block", marginBottom: "5px" }}>Captcha</label>
           <div style={captchaRow}>
             <div style={captchaBox}>{captcha}</div>
-            <button type="button" onClick={refreshCaptcha} style={refreshBtn}>
+            <button type="button" onClick={refreshCaptcha} style={refreshBtn} disabled={isLoading}>
               ↻
             </button>
           </div>
@@ -126,15 +138,16 @@ function Signup() {
             placeholder="Enter captcha"
             value={captchaInput}
             onChange={(e) => setCaptchaInput(e.target.value)}
+            disabled={isLoading}
           />
 
-          <button type="submit" style={btnStyle}>
-            Signup
+          <button type="submit" style={{...btnStyle, opacity: isLoading ? 0.6 : 1}} disabled={isLoading}>
+            {isLoading ? "Creating Account..." : "Signup"}
           </button>
         </form>
 
-        <p style={{ textAlign: "center", marginTop: "10px" }}>
-          Already have an account? <a href="/login">Login</a>
+        <p style={{ textAlign: "center", marginTop: "15px", fontSize: "14px" }}>
+          Already have an account? <a href="/login" style={{ color: "#2563eb", textDecoration: "none" }}>Login</a>
         </p>
       </div>
     </div>
@@ -166,6 +179,7 @@ const inputStyle = {
   borderRadius: "5px",
   border: "1px solid #ccc",
   fontSize: "15px",
+  boxSizing: "border-box",
 };
 
 const btnStyle = {
@@ -177,12 +191,14 @@ const btnStyle = {
   borderRadius: "5px",
   fontSize: "16px",
   cursor: "pointer",
+  fontWeight: "600",
 };
 
 const captchaRow = {
   display: "flex",
   alignItems: "center",
   marginBottom: "10px",
+  gap: "10px",
 };
 
 const captchaBox = {
@@ -194,6 +210,18 @@ const captchaBox = {
   borderRadius: "5px",
   letterSpacing: "2px",
 };
+
+const refreshBtn = {
+  padding: "10px 15px",
+  background: "#f0f0f0",
+  border: "1px solid #ccc",
+  borderRadius: "5px",
+  cursor: "pointer",
+  fontSize: "16px",
+  fontWeight: "bold",
+};
+
+export default Signup;
 
 const refreshBtn = {
   marginLeft: "10px",

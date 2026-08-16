@@ -11,11 +11,11 @@ const Holdings = () => {
     axios
       .get(`${API_BASE_URL}/allHoldings`)
       .then((res) => {
-        console.log("AXIOS DATA 👉", res.data);
+        console.log("AXIOS DATA ", res.data);
         setAllHoldings(res.data.length ? res.data : defaultHoldings);
       })
       .catch((err) => {
-        console.error("AXIOS ERROR ❌", err);
+        console.error("AXIOS ERROR ", err);
         setAllHoldings(defaultHoldings);
       });
   }, []);
