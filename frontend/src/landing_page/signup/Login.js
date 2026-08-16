@@ -75,7 +75,7 @@ function Login() {
         </form>
 
         <p style={{ textAlign: "center", marginTop: "15px", fontSize: "14px" }}>
-          Don't have an account? <a href="/signup" style={{ color: "#2563eb", textDecoration: "none" }}>Sign up</a>
+          Don't have an account? <a href="#/signup" style={{ color: "#2563eb", textDecoration: "none" }}>Sign up</a>
         </p>
       </div>
     </div>
