@@ -1,6 +1,7 @@
 import React, { useState } from "react";
 import axios from "axios";
 
+import API_BASE_URL from "../config";
 import BuyActionWindow from "./BuyActionWindow";
 import SellActionWindow from "./SellActionWindow";
 import Analytics from "./Analytics";
@@ -70,7 +71,9 @@ export const GeneralContextProvider = (props) => {
       console.log("Fetching orders for userId:", userId);
       setCurrentUserId(userId);
       
-      const response = await axios.get(`http://localhost:3002/allOrders?userId=${userId}`);
+      const response = await axios.get(`${API_BASE_URL}/allOrders`, {
+        params: { userId },
+      });
       console.log("Orders fetched from API:", response.data);
       
       setOrders(Array.isArray(response.data) ? response.data : []);

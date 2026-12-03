@@ -9,7 +9,7 @@ function Navbar() {
       <div class="container p-2">
         <Link class="navbar-brand" to="/">
           <img
-            src="media/images/fintrack1.jpeg"
+            src="/media/images/fintrack1.jpeg"
             style={{ width: "30%" }}
             alt="Logo"
           />

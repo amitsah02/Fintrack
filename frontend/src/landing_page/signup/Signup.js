@@ -1,9 +1,11 @@
 import React, { useState } from "react";
 import axios from "axios";
+import { Link, useNavigate } from "react-router-dom";
 import getApiConfig from "../../config";
 
 function Signup() {
   const config = getApiConfig();
+  const navigate = useNavigate();
   const [name, setName] = useState("");
   const [email, setEmail] = useState("");
   const [phone, setPhone] = useState("");
@@ -74,7 +76,7 @@ function Signup() {
 
       console.log("Signup successful:", res.data);
       alert(res.data.message);
-      window.location.href = "/login";
+      navigate("/login");
     } catch (err) {
       console.error("Signup error:", err);
       alert(err.response?.data?.message || err.message || "Signup failed. Please try again.");
@@ -147,7 +149,7 @@ function Signup() {
         </form>
 
         <p style={{ textAlign: "center", marginTop: "15px", fontSize: "14px" }}>
-          Already have an account? <a href="/login" style={{ color: "#2563eb", textDecoration: "none" }}>Login</a>
+          Already have an account? <Link to="/login" style={{ color: "#2563eb", textDecoration: "none" }}>Login</Link>
         </p>
       </div>
     </div>

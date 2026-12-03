@@ -3,6 +3,7 @@ import { Link } from "react-router-dom";
 
 import axios from "axios";
 
+import API_BASE_URL from "../config";
 import { useAuth } from "../data/hooks/useAuth";
 import GeneralContext from "./GeneralContext";
 
@@ -50,7 +51,7 @@ const SellActionWindow = ({ uid, stock }) => {
         mode: "SELL",
       });
 
-      const response = await axios.post("http://localhost:3002/newOrder", {
+      const response = await axios.post(`${API_BASE_URL}/newOrder`, {
         userId: user.name,
         stockName: uid,
         qty: parseInt(stockQuantity),

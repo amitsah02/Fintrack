@@ -13,13 +13,15 @@ const Home = () => {
     const user = urlParams.get("user");
 
     if (token && user) {
-      const decodedUser = JSON.parse(decodeURIComponent(user));
-      localStorage.setItem("token", token);
-      localStorage.setItem("user", JSON.stringify(decodedUser));
-      setUser(decodedUser);
-
-      // Clean URL
-      window.history.replaceState({}, document.title, window.location.pathname);
+      try {
+        const decodedUser = JSON.parse(user);
+        localStorage.setItem("token", token);
+        setUser(decodedUser);
+      } catch {
+        console.error("Could not read the dashboard sign-in response.");
+      } finally {
+        window.history.replaceState({}, document.title, window.location.pathname);
+      }
     }
   }, [setUser]);
 

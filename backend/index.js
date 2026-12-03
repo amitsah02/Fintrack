@@ -38,6 +38,11 @@ app.use(cors(corsOptions));
 app.use(express.json());
 app.use(express.urlencoded({ extended: true }));
 
+app.get("/health", (req, res) => {
+  const connected = mongoose.connection.readyState === 1;
+  res.status(connected ? 200 : 503).json({ status: connected ? "ok" : "unavailable" });
+});
+
 
 
 // app.get("/addHoldings", async (req, res) => {
@@ -287,7 +292,6 @@ app.post("/login", async (req, res) => {
 });
 
 app.post("/signup", async (req, res) => {
-  console.log("REQ BODY 👉", req.body);
   const { name, email, phone, password } = req.body;
 
   try {
@@ -380,8 +384,24 @@ app.post("/newOrder", async (req, res) => {
   }
 });
 
-app.listen(PORT, () => {
-  console.log("App started!");
-  mongoose.connect(uri);
-  console.log("DB started!");
-});
+async function start() {
+  if (!uri) {
+    console.error("MONGO_URL is required to start FinTrack.");
+    process.exitCode = 1;
+    return;
+  }
+
+  try {
+    await mongoose.connect(uri);
+  } catch (error) {
+    console.error(`MongoDB connection failed during startup (${error.name}). Check MONGO_URL and database network access.`);
+    process.exitCode = 1;
+    return;
+  }
+
+  app.listen(PORT, () => {
+    console.log(`FinTrack API listening on port ${PORT}. MongoDB is connected.`);
+  });
+}
+
+start();
