@@ -1,18 +1,22 @@
 import React, { useState } from "react";
 import { Link } from "react-router-dom";
+import ProfileMenu from "@mui/material/Menu";
+import MenuItem from "@mui/material/MenuItem";
 import { useAuth } from "../data/hooks/useAuth";
 
 const Menu = () => {
-  const { user } = useAuth();
+  const { user, logout } = useAuth();
   const [selectedMenu, setSelectedMenu] = useState(0);
-  const [isProfileDropdownOpen, setIsProfileDropdownOpen] = useState(false);
+  const [profileAnchor, setProfileAnchor] = useState(null);
+  const isProfileOpen = Boolean(profileAnchor);
 
   const handleMenuClick = (index) => {
     setSelectedMenu(index);
   };
 
-  const handleProfileClick = (index) => {
-    setIsProfileDropdownOpen(!isProfileDropdownOpen);
+  const handleSignOut = () => {
+    setProfileAnchor(null);
+    logout();
   };
 
   const menuClass = "menu";
@@ -89,24 +93,34 @@ const Menu = () => {
               </p>
             </Link>
           </li>
-          <li>
- 
-</li>
-
-
         </ul>
         <hr />
 
-  <div className="profile" onClick={handleProfileClick}>
-   <div className="avatar">
-  {user ? user.name.charAt(0).toUpperCase() : "U"}
-</div>
-    <p className="username">
-  {user ? user.name : "Guest"}
-</p>
-
-  </div>
-
+        <button
+          type="button"
+          className="profile"
+          id="profile-button"
+          disabled={!user}
+          aria-haspopup="menu"
+          aria-expanded={isProfileOpen}
+          aria-controls={isProfileOpen ? "profile-menu" : undefined}
+          onClick={(event) => setProfileAnchor(event.currentTarget)}
+        >
+          <span className="avatar" aria-hidden="true">
+            {user?.name?.[0]?.toUpperCase() || "U"}
+          </span>
+          <span className="username">{user?.name || "Guest"}</span>
+        </button>
+        <ProfileMenu
+          anchorEl={profileAnchor}
+          open={isProfileOpen}
+          onClose={() => setProfileAnchor(null)}
+          anchorOrigin={{ vertical: "bottom", horizontal: "right" }}
+          transformOrigin={{ vertical: "top", horizontal: "right" }}
+          MenuListProps={{ id: "profile-menu", "aria-labelledby": "profile-button" }}
+        >
+          <MenuItem onClick={handleSignOut}>Sign out</MenuItem>
+        </ProfileMenu>
       </div>
     </div>
   );

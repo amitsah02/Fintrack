@@ -1,5 +1,6 @@
-import { createContext, useContext, useMemo } from "react";
+import { createContext, useContext } from "react";
 import { useNavigate } from "react-router-dom";
+import { FRONTEND_URL } from "../../config";
 import { useLocalStorage } from "./useLocalStorage";
 const AuthContext = createContext();
 
@@ -13,19 +14,16 @@ export const AuthProvider = ({ children }) => {
   };
 
   const logout = () => {
+    const homeUrl = new URL("/", FRONTEND_URL);
+    homeUrl.searchParams.set("signedOut", "1");
+
     setUser(null);
-    navigate("/", { replace: true });
+    window.localStorage.removeItem("user");
+    window.localStorage.removeItem("token");
+    window.location.replace(homeUrl.href);
   };
 
-  const value = useMemo(
-    () => ({
-      user,
-      setUser,
-      login,
-      logout,
-    }),
-    [user, setUser]
-  );
+  const value = { user, setUser, login, logout };
   return <AuthContext.Provider value={value}>{children}</AuthContext.Provider>;
 };
 

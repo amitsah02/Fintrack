@@ -300,6 +300,11 @@ hr {
   align-items: center;
   justify-content: space-evenly;
   margin-left: 20px;
+  padding: 0;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  font: inherit;
 }
 
 .profile .avatar {
@@ -330,12 +335,11 @@ hr {
   color: rgb(245, 104, 52);
 }
 
-.profile:hover {
+.profile:not(:disabled):hover {
   cursor: pointer;
 }
 
-.profile:hover .username {
-  cursor: pointer;
+.profile:not(:disabled):hover .username {
   color: rgb(223, 91, 43);
 }
 

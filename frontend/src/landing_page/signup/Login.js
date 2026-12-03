@@ -26,10 +26,6 @@ function Login() {
         password,
       });
 
-      // Save token
-      localStorage.setItem("token", res.data.token);
-      localStorage.setItem("user", JSON.stringify(res.data.user));
-
       // Redirect to dashboard with auth data
       const dashboardUrl = new URL("/", config.dashboardUrl);
       dashboardUrl.searchParams.set("token", res.data.token);
